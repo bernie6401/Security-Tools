@@ -10,6 +10,8 @@ Penetration/Password Brute Force/hashcat-7.1.2/hashcat.pid
 Penetration/Password Brute Force/hashcat-7.1.2/hashcat.dictstat2
 Penetration/Password Brute Force/hashcat-7.1.2/kernels/*.kernel
 Penetration/Password Brute Force/hashcat-7.1.2/self/*
+Penetration/Password Brute Force/john-1.9.0-jumbo-1-win64/run/john.log
+Penetration/Password Brute Force/john-1.9.0-jumbo-1-win64/run/john.rec
 
 Web/Burp\ Suite/burpsuite_pro_v2022.2.2.jar
 Web/Language/d8/d8
