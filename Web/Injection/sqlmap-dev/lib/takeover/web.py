@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 """
-Copyright (c) 2006-2023 sqlmap developers (https://sqlmap.org/)
+Copyright (c) 2006-2026 sqlmap developers (https://sqlmap.org)
 See the file 'LICENSE' for copying permission
 """
 
@@ -142,7 +142,7 @@ class Web(object):
             else:
                 return True
         else:
-            logger.error("sqlmap hasn't got a web backdoor nor a web file stager for %s" % self.webPlatform)
+            logger.error("sqlmap has neither a web backdoor nor a web file stager for %s" % self.webPlatform)
             return False
 
     def _webFileInject(self, fileContent, fileName, directory):
@@ -306,7 +306,7 @@ class Web(object):
             self._webFileInject(stagerContent, stagerName, directory)
 
             for match in re.finditer('/', directory):
-                self.webBaseUrl = "%s://%s:%d%s/" % (conf.scheme, conf.hostname, conf.port, directory[match.start():].rstrip('/'))
+                self.webBaseUrl = "%s://%s:%d%s/" % (conf.scheme, ("[%s]" % conf.hostname) if conf.ipv6 else conf.hostname, conf.port, directory[match.start():].rstrip('/'))
                 self.webStagerUrl = _urllib.parse.urljoin(self.webBaseUrl, stagerName)
                 debugMsg = "trying to see if the file is accessible from '%s'" % self.webStagerUrl
                 logger.debug(debugMsg)
@@ -335,7 +335,7 @@ class Web(object):
                     handle, filename = tempfile.mkstemp()
                     os.close(handle)
 
-                    with openFile(filename, "w+b") as f:
+                    with openFile(filename, "w+") as f:
                         _ = getText(decloak(os.path.join(paths.SQLMAP_SHELL_PATH, "stagers", "stager.%s_" % self.webPlatform)))
                         _ = _.replace(SHELL_WRITABLE_DIR_TAG, directory.replace('/', '\\\\') if Backend.isOs(OS.WINDOWS) else directory)
                         f.write(_)
@@ -343,7 +343,7 @@ class Web(object):
                     self.unionWriteFile(filename, self.webStagerFilePath, "text", forceCheck=True)
 
                     for match in re.finditer('/', directory):
-                        self.webBaseUrl = "%s://%s:%d%s/" % (conf.scheme, conf.hostname, conf.port, directory[match.start():].rstrip('/'))
+                        self.webBaseUrl = "%s://%s:%d%s/" % (conf.scheme, ("[%s]" % conf.hostname) if conf.ipv6 else conf.hostname, conf.port, directory[match.start():].rstrip('/'))
                         self.webStagerUrl = _urllib.parse.urljoin(self.webBaseUrl, stagerName)
 
                         debugMsg = "trying to see if the file is accessible from '%s'" % self.webStagerUrl
@@ -394,7 +394,7 @@ class Web(object):
                     warnMsg = "backdoor has not been successfully uploaded "
                     warnMsg += "through the file stager possibly because "
                     warnMsg += "the user running the web server process "
-                    warnMsg += "has not write privileges over the folder "
+                    warnMsg += "does not have write privileges on the folder "
                     warnMsg += "where the user running the DBMS process "
                     warnMsg += "was able to upload the file stager or "
                     warnMsg += "because the DBMS and web server sit on "

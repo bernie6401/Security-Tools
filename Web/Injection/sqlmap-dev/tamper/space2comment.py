@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 """
-Copyright (c) 2006-2023 sqlmap developers (https://sqlmap.org/)
+Copyright (c) 2006-2026 sqlmap developers (https://sqlmap.org)
 See the file 'LICENSE' for copying permission
 """
 
@@ -18,10 +18,12 @@ def tamper(payload, **kwargs):
     Replaces space character (' ') with comments '/**/'
 
     Tested against:
-        * Microsoft SQL Server 2005
-        * MySQL 4, 5.0 and 5.5
-        * Oracle 10g
-        * PostgreSQL 8.3, 8.4, 9.0
+        * MySQL 8.4.9
+        * MariaDB 11.8.8
+        * PostgreSQL 16.11
+        * SQLite 3.45.1
+        * Microsoft SQL Server 2022
+        * Oracle 23ai
 
     Notes:
         * Useful to bypass weak and bespoke web application firewalls
@@ -43,10 +45,10 @@ def tamper(payload, **kwargs):
                     retVal += "/**/"
                     continue
 
-            elif payload[i] == '\'':
+            elif payload[i] == '\'' and (i == 0 or payload[i - 1] != '\\'):
                 quote = not quote
 
-            elif payload[i] == '"':
+            elif payload[i] == '"' and (i == 0 or payload[i - 1] != '\\'):
                 doublequote = not doublequote
 
             elif payload[i] == " " and not doublequote and not quote:

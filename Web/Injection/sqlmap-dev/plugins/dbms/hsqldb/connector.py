@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 """
-Copyright (c) 2006-2023 sqlmap developers (https://sqlmap.org/)
+Copyright (c) 2006-2026 sqlmap developers (https://sqlmap.org)
 See the file 'LICENSE' for copying permission
 """
 
@@ -23,8 +23,8 @@ from plugins.generic.connector import Connector as GenericConnector
 
 class Connector(GenericConnector):
     """
-    Homepage: https://pypi.python.org/pypi/JayDeBeApi/ & http://jpype.sourceforge.net/
-    User guide: https://pypi.python.org/pypi/JayDeBeApi/#usage & http://jpype.sourceforge.net/doc/user-guide/userguide.html
+    Homepage: https://pypi.org/project/JayDeBeApi/ & https://github.com/jpype-project/jpype
+    User guide: https://pypi.org/project/JayDeBeApi/#usage & https://jpype.readthedocs.io/en/latest/userguide.html
     API: -
     Debian package: -
     License: LGPL & Apache License 2.0
@@ -33,19 +33,20 @@ class Connector(GenericConnector):
     def connect(self):
         self.initConnection()
         try:
-            msg = "please enter the location of 'hsqldb.jar'? "
+            msg = "please enter the location of 'hsqldb.jar': "
             jar = readInput(msg)
             checkFile(jar)
             args = "-Djava.class.path=%s" % jar
-            jvm_path = jpype.getDefaultJVMPath()
-            jpype.startJVM(jvm_path, args)
+            if not jpype.isJVMStarted():
+                jvm_path = jpype.getDefaultJVMPath()
+                jpype.startJVM(jvm_path, args)
         except Exception as ex:
             raise SqlmapConnectionException(getSafeExString(ex))
 
         try:
             driver = 'org.hsqldb.jdbc.JDBCDriver'
-            connection_string = 'jdbc:hsqldb:mem:.'  # 'jdbc:hsqldb:hsql://%s/%s' % (self.hostname, self.db)
-            self.connector = jaydebeapi.connect(driver, connection_string, str(self.user), str(self.password))
+            connection_string = 'jdbc:hsqldb:hsql://%s:%s/%s' % (self.hostname, self.port, self.db)  # was hardcoded to 'jdbc:hsqldb:mem:.' (a fresh empty in-memory DB), ignoring the -d target
+            self.connector = jaydebeapi.connect(driver, connection_string, [str(self.user), str(self.password)])
         except Exception as ex:
             raise SqlmapConnectionException(getSafeExString(ex))
 

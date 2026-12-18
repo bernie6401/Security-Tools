@@ -1,18 +1,22 @@
 #!/usr/bin/env python
 
 """
-Copyright (c) 2006-2023 sqlmap developers (https://sqlmap.org/)
+Copyright (c) 2006-2026 sqlmap developers (https://sqlmap.org)
 See the file 'LICENSE' for copying permission
 """
 
 from lib.controller.handler import setHandler
 from lib.core.common import Backend
 from lib.core.common import Format
+from lib.core.common import hashDBWrite
+from lib.core.common import splitFields
 from lib.core.data import conf
 from lib.core.data import kb
 from lib.core.data import logger
 from lib.core.data import paths
 from lib.core.enums import CONTENT_TYPE
+from lib.core.enums import DBMS
+from lib.core.enums import HASHDB_KEYS
 from lib.core.exception import SqlmapNoneDataException
 from lib.core.exception import SqlmapUnsupportedDBMSException
 from lib.core.settings import SUPPORTED_DBMS
@@ -28,11 +32,69 @@ def action():
     if possible
     """
 
+    # HTTP/2 timeless timing ('--timeless'): detection is done and the back-end DBMS is known, so engage
+    # the oracle for this target's extraction (swaps the time-based vector for a tuned heavy one, so all
+    # subsequent extraction reads bits by response order instead of delay). Guarded + calibrated - a no-op
+    # unless '--timeless' is set and the target is usable; disengage() first clears any prior target's.
+    from lib.request import timeless
+    timeless.disengage()
+    if not timeless.autoEngage():          # engages if '--timeless' was given and the target is usable
+        timeless.hintTimeless()            # otherwise nudge the user toward '--timeless' if the target fits
+
+    # automatic WAF-bypass: with PostgreSQL already pinned by detection, its fingerprinting probes
+    # (e.g. CONVERT_TO() of a CHR()-escaped string) need the 'blindbinary' rewrite too to pass the WAF/IPS
+    if kb.wafBypass and not conf.tamper and Backend.getIdentifiedDbms() == DBMS.PGSQL:
+        from lib.utils.wafbypass import loadTamper
+        kb.tamperFunctions = (kb.tamperFunctions or []) + [_ for _ in (loadTamper("blindbinary"),) if _ is not None and _ not in (kb.tamperFunctions or [])]
+
     # First of all we have to identify the back-end database management
     # system to be able to go ahead with the injection
     setHandler()
 
-    if not Backend.getDbms() or not conf.dbmsHandler:
+    # automatic WAF-bypass: fingerprinting probes are kept off the WAF/IPS blacklists, so it is tried
+    # first even behind a protection. Only if it comes back empty the back-end DBMS is assumed from
+    # the error page or the heuristic checks, so that the user still gets a usable result
+    if kb.wafBypass and not conf.forceDbms and not conf.esperanto and not Backend.getIdentifiedDbms():  # Note: --esperanto does its own (generic) back-end identification
+        fallback = Backend.getErrorParsedDBMSes() or ([kb.heuristicDbms] if kb.heuristicDbms else [])
+        fallback = next((_ for _ in fallback if _ and _.lower() in SUPPORTED_DBMS), None)
+        if fallback:
+            logger.warning("active back-end DBMS fingerprinting did not get through the WAF/IPS. Assuming '%s' from error/heuristic detection" % fallback)
+            conf.forceDbms = fallback
+
+            setHandler()
+
+    # multi-bit blind ('--multi-bit'): the back-end is known now, so its bit arithmetic can be checked
+    # before nudging the user towards a channel that reads several characters per request (no requests)
+    from lib.techniques.blind import multibit
+    multibit.hint()
+
+    if kb.wafBypass and Backend.getDbms():      # persist the assumed DBMS so a resumed run restores it instead of re-fingerprinting (and dead-ending) behind the WAF
+        hashDBWrite(HASHDB_KEYS.DBMS, Backend.getDbms())
+
+    # automatic WAF-bypass: with MySQL behind the WAF, make data retrieval AND table enumeration survive a
+    # libinjection-class WAF (e.g. OWASP CRS), verified end-to-end through ModSecurity/CRS:
+    #   * flag has_information_schema (modern MySQL >=5.0 always has it) in case the DBMS was assumed
+    #     rather than fingerprinted, otherwise enumeration wrongly assumes 'MySQL < 5.0' and bails
+    #     with "no tables",
+    #   * 'blindbinary' reshapes the single-character read ORD(MID())->RIGHT(LEFT())>BINARY 0x.. (sheds the
+    #     ORD/MID function names scored by 942151/942190);
+    #   * 'infoschema2innodb' moves table enumeration off 'information_schema' (scored by 942140) onto
+    #     'mysql.innodb_table_stats', which is not on those blocklists.
+    # With PostgreSQL behind the WAF, 'blindbinary' rewrites the read into a UTF-8 bytea comparison and
+    # sheds the scored wrappers (COALESCE, CHR, '::' casts, ') LIKE (').
+    if kb.wafBypass and Backend.getIdentifiedDbms() in (DBMS.MYSQL, DBMS.PGSQL):
+        names = ("blindbinary", "infoschema2innodb") if Backend.getIdentifiedDbms() == DBMS.MYSQL else ("blindbinary",)
+        if Backend.getIdentifiedDbms() == DBMS.MYSQL:
+            kb.data.has_information_schema = True
+        if not conf.tamper:
+            from lib.utils.wafbypass import loadTamper
+            for _name in names:
+                function = loadTamper(_name)
+                if function is not None and function not in (kb.tamperFunctions or []):
+                    kb.tamperFunctions = (kb.tamperFunctions or []) + [function]
+            logger.info("using tamper script%s %s so data retrieval%s can pass the WAF/IPS" % ("s" if len(names) > 1 else "", " and ".join("'%s'" % _ for _ in names), " and table enumeration" if len(names) > 1 else ""))
+
+    if (not Backend.getDbms() and not conf.esperanto) or not conf.dbmsHandler:
         htmlParsed = Format.getErrorParsedDBMSes()
 
         errMsg = "sqlmap was not able to fingerprint the "
@@ -40,11 +102,11 @@ def action():
 
         if htmlParsed:
             errMsg += ", but from the HTML error page it was "
-            errMsg += "possible to determinate that the "
+            errMsg += "possible to determine that the "
             errMsg += "back-end DBMS is %s" % htmlParsed
 
         if htmlParsed and htmlParsed.lower() in SUPPORTED_DBMS:
-            errMsg += ". Do not specify the back-end DBMS manually, "
+            errMsg += ". Do not specify the back-end DBMS manually. "
             errMsg += "sqlmap will fingerprint the DBMS for you"
         elif kb.nullConnection:
             errMsg += ". You can try to rerun without using optimization "
@@ -77,6 +139,21 @@ def action():
 
     if conf.getStatements:
         conf.dumper.statements(conf.dbmsHandler.getStatements())
+
+    if conf.getProcs:
+        conf.dumper.procedures(conf.dbmsHandler.getProcedures())
+
+    if conf.getLinks:
+        try:
+            conf.dumper.links(conf.dbmsHandler.getLinks())
+        except SqlmapNoneDataException as ex:
+            logger.critical(ex)
+
+    if conf.getAudit:
+        try:
+            conf.dumper.audit(conf.dbmsHandler.getAudit())
+        except SqlmapNoneDataException as ex:
+            logger.critical(ex)
 
     if conf.getPasswordHashes:
         try:
@@ -183,7 +260,7 @@ def action():
             raise
 
     if conf.sqlQuery:
-        for query in conf.sqlQuery.strip(';').split(';'):
+        for query in splitFields(conf.sqlQuery.strip(';'), delimiter=';'):  # Note: e.g. "SELECT 'a;b'" is a single statement
             query = query.strip()
             if query:
                 conf.dumper.sqlQuery(query, conf.dbmsHandler.sqlQuery(query))

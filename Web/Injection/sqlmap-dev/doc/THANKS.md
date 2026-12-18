@@ -37,13 +37,13 @@ Simon Baker, <simonb(at)sec-1.com>
 * for reporting some bugs
 
 Ryan Barnett, <RBarnett(at)trustwave.com>
-* for organizing the ModSecurity SQL injection challenge, http://modsecurity.org/demo/challenge.html
+* for organizing the ModSecurity SQL injection challenge, https://web.archive.org/web/20140108003637/http://modsecurity.org/demo/challenge.html
 
 Emiliano Bazaes, <emiliano(at)7espejos.com>
 * for reporting a minor bug
 
 Daniele Bellucci, <daniele.bellucci(at)gmail.com>
-* for starting sqlmap project and developing it between July and August 2006
+* for starting the sqlmap project and developing it between July and August 2006
 
 Sebastian Bittig, <s.bittig(at)r-tec.net> and the rest of the team at r-tec IT Systeme GmbH
 * for contributing the DB2 support initial patch: fingerprint and enumeration
@@ -73,7 +73,7 @@ Roberto Castrogiovanni, <castrogiovanni.roberto(at)gmail.com>
 * for reporting a minor bug
 
 Cesar Cerrudo, <cesar(at)argeniss.com>
-* for his Windows access token kidnapping tool Churrasco included in sqlmap tree as a contrib library and used to run the stand-alone payload stager on the target Windows machine as SYSTEM user if the user wants to perform a privilege escalation attack, http://www.argeniss.com/research/TokenKidnapping.pdf
+* for his Windows access token kidnapping tool Churrasco formerly included in sqlmap tree as a contrib library and used to run the stand-alone payload stager on the target Windows machine as SYSTEM user if the user wants to perform a privilege escalation attack, https://web.archive.org/web/20150316071817/http://www.argeniss.com/research/TokenKidnapping.pdf
 
 Karl Chen, <quarl(at)cs.berkeley.edu>
 * for contributing the initial multi-threading patch for the inference algorithm
@@ -109,6 +109,9 @@ Alessandro Curio, <alessandro.curio(at)gmail.com>
 Alessio Dalla Piazza, <alessio.dallapiazza(at)gmail.com>
 * for reporting a couple of bugs
 
+Alexis Danizan, <alexis.danizan(at)synacktiv.com>
+* for contributing support for ClickHouse
+
 Sherif El-Deeb, <archeldeeb(at)gmail.com>
 * for reporting a minor bug
 
@@ -122,7 +125,7 @@ Mosk Dmitri, <ya(at)darkbyte.ru>
 * for reporting a minor bug
 
 Meng Dong, <whenov(at)gmail.com>
-* for contributing a code for Waffit integration
+* for contributing code for Waffit integration
 
 Carey Evans, <careye(at)spamcop.net>
 * for his fcrypt module that allows crypt(3) support
@@ -136,7 +139,7 @@ Adam Faheem, <faheem.adam(at)is.co.za>
 
 James Fisher, <www(at)sittinglittleduck.com>
 * for contributing two very good feature requests
-* for his great tool too brute force directories and files names on web/application servers, DirBuster, http://tinyurl.com/dirbuster
+* for his great tool to brute force directories and file names on web/application servers, DirBuster, https://tinyurl.com/dirbuster
 
 Jim Forster, <jimforster(at)goldenwest.com>
 * for reporting a bug
@@ -145,7 +148,7 @@ Rong-En Fan, <rafan(at)freebsd.org>
 * for committing the sqlmap 0.5 port to the official FreeBSD project repository
 
 Giorgio Fedon, <giorgio.fedon(at)gmail.com>
-* for suggesting a speed improvement for bisection algorithm
+* for suggesting a speed improvement for the bisection algorithm
 * for reporting a bug when running against Microsoft SQL Server 2005
 
 Kasper Fons, <thefeds(at)mail.dk>
@@ -172,7 +175,7 @@ Ivan Giacomelli, <truemilk(at)insiberia.net>
 * for reviewing the documentation
 
 Dimitris Giannitsaros, <daremon(at)gmail.com>
-* for contributing a REST-JSON API client
+* for contributing a REST API client
 
 Nico Golde, <nico(at)ngolde.de>
 * for reporting a couple of bugs
@@ -188,11 +191,8 @@ Dan Guido, <dguido(at)gmail.com>
 * for promoting sqlmap in the context of the Penetration Testing and Vulnerability Analysis class at the Polytechnic University of New York, http://isisblogs.poly.edu/courses/pentest/
 
 David Guimaraes, <skysbsb(at)gmail.com>
-* for reporting considerable amount of bugs
+* for reporting a considerable amount of bugs
 * for suggesting several features
-
-Chris Hall, <chris.hall(at)mod10.net>
-* for coding the prettyprint.py library
 
 Tate Hansen, <tate(at)clearnetsec.com>
 * for donating to sqlmap development
@@ -200,7 +200,7 @@ Tate Hansen, <tate(at)clearnetsec.com>
 Mario Heiderich, <mario.heiderich(at)gmail.com>
 Christian Matthies, <ch0012(at)gmail.com>
 Lars H. Strojny, <lars(at)strojny.net>
-* for their great tool PHPIDS included in sqlmap tree as a set of rules for testing payloads against IDS detection, https://github.com/PHPIDS/PHPIDS
+* for their great tool PHPIDS formerly included in sqlmap tree as a set of rules for testing payloads against IDS detection, https://github.com/PHPIDS/PHPIDS
 
 Kristian Erik Hermansen, <kristian.hermansen(at)gmail.com>
 * for reporting a bug
@@ -252,7 +252,7 @@ Sven Klemm, <sven(at)c3d2.de>
 * for reporting two minor bugs with PostgreSQL
 
 Anant Kochhar, <anant.kochhar(at)secureyes.net>
-* for providing with feedback on the user's manual
+* for providing feedback on the user's manual
 
 Dmitriy Kononov, <dmitriyknnv(at)gmail.com>
 * for reporting a minor bug
@@ -285,9 +285,9 @@ John J. Lee, <jjl(at)pobox.com> and others
 * for developing the clientform Python library used by sqlmap to parse forms when --forms switch is specified
 
 Nico Leidecker, <nico(at)leidecker.info>
-* for providing with feedback on a few features
+* for providing feedback on a few features
 * for reporting a couple of bugs
-* for his great tool icmpsh included in sqlmap tree to get a command prompt via an out-of-band tunnel over ICMP, http://leidecker.info/downloads/icmpsh.zip
+* for his great tool icmpsh included in sqlmap tree to get a command prompt via an out-of-band tunnel over ICMP, https://leidecker.info/downloads/icmpsh.zip
 
 Gabriel Lima, <pato(at)bugnet.com.br>
 * for reporting a couple of bugs
@@ -432,8 +432,8 @@ Ole Rasmussen, <olerass(at)gmail.com>
 * for suggesting a feature
 
 Alberto Revelli, <r00t(at)northernfortress.net>
-* for inspiring to write sqlmap user's manual in SGML
-* for his great Microsoft SQL Server take over tool, sqlninja, http://sqlninja.sourceforge.net
+* for inspiring the writing of the sqlmap user's manual in SGML
+* for his great Microsoft SQL Server take over tool, sqlninja, https://sqlninja.sourceforge.net
 
 David Rhoades, <david.rhoades(at)mavensecurity.com>
 * for reporting a bug
@@ -441,7 +441,7 @@ David Rhoades, <david.rhoades(at)mavensecurity.com>
 Andres Riancho, <andres.riancho(at)gmail.com>
 * for beta-testing sqlmap
 * for reporting a bug and suggesting some features
-* for including sqlmap in his great web application audit and attack framework, w3af, http://w3af.sourceforge.net
+* for including sqlmap in his great web application audit and attack framework, w3af, https://w3af.sourceforge.net
 * for suggesting a way for handling DNS caching
 
 Jamie Riden, <jamie.riden(at)ngssecure.com>
@@ -451,7 +451,7 @@ Alexander Rigbo, <alex(at)rigbo.se>
 * for contributing a minor patch
 
 Antonio Riva, <antonio.riva(at)gmail.com>
-* for reporting a bug when running with python 2.5
+* for reporting a bug when running with Python 2.5
 
 Ethan Robish, <ethan.robish(at)gmail.com>
 * for reporting a bug
@@ -476,10 +476,10 @@ Tomoyuki Sakurai, <cherry(at)trombik.org>
 * for submitting to the FreeBSD project the sqlmap 0.5 port
 
 Roberto Salgado, <lightos(at)gmail.com>
-* for contributing considerable amount of tamper scripts
+* for contributing a considerable amount of tamper scripts
 
 Pedro Jacques Santos Santiago, <pedro__jacques(at)hotmail.com>
-* for reporting considerable amount of bugs
+* for reporting a considerable amount of bugs
 
 Marek Sarvas, <marek.sarvas(at)gmail.com>
 * for reporting several bugs
@@ -497,15 +497,14 @@ Jorge Santos, <jorge_a_santos(at)hotmail.com>
 * for reporting a minor bug
 
 Sven Schluter, <sschlueter(at)netzwerk.cc>
-* for contributing a patch
-* for waiting a number of seconds between each HTTP request
+* for contributing a patch for waiting a number of seconds between each HTTP request
 
 Ryan Sears, <rdsears(at)mtu.edu>
 * for suggesting a couple of enhancements
 * for donating to sqlmap development
 
 Uemit Seren, <uemit.seren(at)gmail.com>
-* for reporting a minor adjustment when running with python 2.6
+* for reporting a minor adjustment when running with Python 2.6
 
 Shane Sewell, <ssewell(at)gmail.com>
 * for suggesting a feature
@@ -532,6 +531,9 @@ Duarte Silva <duarte.silva(at)serializing.me>
 M Simkin, <mlsimkin(at)cox.net>
 * for suggesting a feature
 
+Tanaydin Sirin, <tanaydinsirin(at)gmail.com>
+* for implementation of ncurses TUI (switch --tui)
+
 Konrads Smelkovs, <konrads(at)smelkovs.com>
 * for reporting a few bugs in --sql-shell and --sql-query on Microsoft SQL Server
 
@@ -549,7 +551,7 @@ Jason Swan, <jasoneswan(at)gmail.com>
 * for suggesting a couple of improvements
 
 Chilik Tamir, <phenoman(at)gmail.com>
-* for contributing a patch for initial support SOAP requests
+* for contributing a patch for initial support of SOAP requests
 
 Alessandro Tanasi, <alessandro(at)tanasi.it>
 * for extensively beta-testing sqlmap
@@ -587,20 +589,20 @@ Augusto Urbieta, <x2xpy50(at)gmail.com>
 Bedirhan Urgun, <bedirhanurgun(at)gmail.com>
 * for reporting a few bugs
 * for suggesting some features and improvements
-* for benchmarking sqlmap in the context of his SQL injection benchmark project, OWASP SQLiBench, http://code.google.com/p/sqlibench
+* for benchmarking sqlmap in the context of his SQL injection benchmark project, OWASP SQLiBench, https://code.google.com/p/sqlibench
 
 Kyprianos Vasilopoulos, <kyprianos.vasilopoulos(at)gmail.com>
 * for reporting a couple of minor bugs
 
 Vlado Velichkovski, <ketejadam(at)hotmail.com>
-* for reporting considerable amount of bugs
+* for reporting a considerable amount of bugs
 * for suggesting an enhancement
 
 Johnny Venter, <johnny.venter(at)zoho.com>
 * for reporting a couple of bugs
 
 Carlos Gabriel Vergara, <carlosgabrielvergara(at)gmail.com>
-* for suggesting couple of good features
+* for suggesting a couple of good features
 
 Patrick Webster, <patrick(at)aushack.com>
 * for suggesting an enhancement
@@ -610,7 +612,7 @@ Ed Williams, <ed.williams(at)ngssecure.com>
 * for suggesting a minor enhancement
 
 Anthony Zboralski, <anthony.zboralski(at)bellua.com>
-* for providing with detailed feedback
+* for providing detailed feedback
 * for reporting a few minor bugs
 * for donating to sqlmap development
 
@@ -619,6 +621,9 @@ Thierry Zoller, <thierry(at)zoller.lu>
 
 Zhen Zhou, <zhouzhenster(at)gmail.com>
 * for suggesting a feature
+
+Zakaria Zoulati, <https://github.com/zakaria-zoulati>
+* for contributing SAP HANA support
 
 -insane-, <insane_(at)gmx.de>
 * for reporting a minor bug
@@ -654,7 +659,7 @@ blueBoy, <blueboy4444(at)gmail.com>
 * for reporting a bug
 
 buawig, <buawig(at)gmail.com>
-* for reporting considerable amount of bugs
+* for reporting a considerable amount of bugs
 
 Bugtrace, <bugtrace(at)gmail.com>
 * for reporting several bugs
@@ -695,7 +700,7 @@ John Smith, <tixos(at)live.com>
 * for suggesting some features
 
 m4l1c3, <malice.anon(at)gmail.com>
-* for reporting considerable amount of bugs
+* for reporting a considerable amount of bugs
 
 mariano, <marianoso(at)gmail.com>
 * for reporting a bug
@@ -707,9 +712,9 @@ Nadzree, <nadzree(at)bake180.com>
 * for reporting a minor bug
 
 nightman, <nightman(at)email.de>
-* for reporting considerable amount of bugs
+* for reporting a considerable amount of bugs
 
-Oso Dog osodog123(at)yahoo.com
+Oso Dog, <osodog123(at)yahoo.com>
 * for reporting a minor bug
 
 pacman730, <pacman730(at)users.sourceforge.net>
@@ -735,7 +740,7 @@ Rub3nCT, <rub3nct(at)gmail.com>
 * for reporting a minor bug
 
 sapra, <amanistaken(at)gmail.com>
-* for helping out with Python multiprocessing library on MacOS
+* for helping out with Python multiprocessing library on macOS
 
 shiftzwei, <shiftzwei(at)gmail.com>
 * for reporting a couple of bugs
@@ -762,7 +767,7 @@ This LittlePiggy, <thislittlepiggyhadroastbeef(at)hotmail.com>
 * for reporting a minor bug
 
 ToR, <sstidus(at)email.it>
-* for reporting considerable amount of bugs
+* for reporting a considerable amount of bugs
 * for suggesting a feature
 
 ultramegaman, <seclists(at)ultramegaman.com>
@@ -772,7 +777,7 @@ Vinicius, <viniciusmaxdaloop(at)gmail.com>
 * for reporting a minor bug
 
 virusdefender
-* for contributing WAF scripts safeline.py
+* for contributing WAF script safeline.py
 
 w8ay
 * for contributing an implementation for chunked transfer-encoding (switch --chunked)
@@ -793,24 +798,24 @@ zhouhx, <zhouhx(at)knownsec.com>
 
 Black Hat team, <info(at)blackhat.com>
 * for the opportunity to present my research titled 'Advanced SQL injection to operating system full control' at Black Hat Europe 2009 Briefings on April 16, 2009 in Amsterdam (NL). I unveiled and demonstrated some of the sqlmap 0.7 release candidate version new features during my presentation
- * Homepage: http://goo.gl/BKfs7
- * Slides: http://goo.gl/Dh65t
- * White paper: http://goo.gl/spX3N
+ * Homepage: https://www.blackhat.com/html/bh-europe-09/bh-eu-09-archives.html#Damele
+ * Slides: https://www.slideshare.net/slideshow/advanced-sql-injection-to-operating-system-full-control-slides/1316179
+ * White paper: https://www.slideshare.net/slideshow/advanced-sql-injection-to-operating-system-full-control-whitepaper-4633857/4633857
 
 SOURCE Conference team, <press(at)sourceconference.com>
 * for the opportunity to present my research titled 'Expanding the control over the operating system from the database' at SOURCE Conference 2009 on September 21, 2009 in Barcelona (ES). I unveiled and demonstrated some of the sqlmap 0.8 release candidate version new features during my presentation
- * Homepage: http://goo.gl/IeXV4
- * Slides: http://goo.gl/OKnfj
+ * Homepage: https://web.archive.org/web/20160113074004/http://www.sourceconference.com/barcelona/speakers_2009.asp#bernardo
+ * Slides: https://www.slideshare.net/slideshow/expanding-the-control-over-the-operating-system-from-the-database/2060797
 
 AthCon Conference team, <cfp(at)athcon.org>
 * for the opportunity to present my research titled 'Got database access? Own the network!' at AthCon Conference 2010 on June 3, 2010 in Athens (GR). I unveiled and demonstrated some of the sqlmap 0.8 version features during my presentation
- * Homepage: http://goo.gl/Fs71I
- * Slides: http://goo.gl/QMfjO
+ * Homepage: https://web.archive.org/web/20110907201607/http://www.athcon.org/archives/2010-2/speakers/
+ * Slides: https://www.slideshare.net/slideshow/ath-con-2010bernardodamelegotdbownnet/4633898
 
 Metasploit Framework development team, <msfdev(at)metasploit.com>
-* for their powerful tool Metasploit Framework, used by sqlmap, among others things, to create the shellcode and establish an out-of-band connection between sqlmap and the database server
- * Homepage: http://www.metasploit.com
+* for their powerful tool Metasploit Framework, used by sqlmap, among other things, to create the shellcode and establish an out-of-band connection between sqlmap and the database server
+ * Homepage: https://www.metasploit.com
 
 OWASP Board, <info(at)owasp.org>
 * for sponsoring part of the sqlmap development in the context of OWASP Spring of Code 2007
- * Homepage: http://www.owasp.org
+ * Homepage: https://www.owasp.org

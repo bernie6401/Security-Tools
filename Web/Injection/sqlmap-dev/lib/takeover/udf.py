@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 """
-Copyright (c) 2006-2023 sqlmap developers (https://sqlmap.org/)
+Copyright (c) 2006-2026 sqlmap developers (https://sqlmap.org)
 See the file 'LICENSE' for copying permission
 """
 
@@ -48,7 +48,7 @@ class UDF(object):
         return readInput(message, default='N', boolean=True)
 
     def _checkExistUdf(self, udf):
-        logger.info("checking if UDF '%s' already exist" % udf)
+        logger.info("checking if UDF '%s' already exists" % udf)
 
         query = agent.forgeCaseStatement(queries[Backend.getIdentifiedDbms()].check_udf.query % (udf, udf))
         return inject.getValue(query, resumeValue=False, expected=EXPECTED.BOOL, charsetType=CHARSET_TYPE.BINARY)
@@ -149,8 +149,8 @@ class UDF(object):
             written = self.writeFile(self.udfLocalFile, self.udfRemoteFile, "binary", forceCheck=True)
 
             if written is not True:
-                errMsg = "there has been a problem uploading the shared library, "
-                errMsg += "it looks like the binary file has not been written "
+                errMsg = "there has been a problem uploading the shared library. "
+                errMsg += "It looks like the binary file has not been written "
                 errMsg += "on the database underlying file system"
                 logger.error(errMsg)
 
@@ -204,7 +204,7 @@ class UDF(object):
             msg = "what is the local path of the shared library? "
 
             while True:
-                self.udfLocalFile = readInput(msg)
+                self.udfLocalFile = readInput(msg, default=None, checkBatch=False)
 
                 if self.udfLocalFile:
                     break
@@ -231,8 +231,8 @@ class UDF(object):
             errMsg += "but the database underlying operating system is Linux"
             raise SqlmapMissingMandatoryOptionException(errMsg)
 
-        self.udfSharedLibName = os.path.basename(self.udfLocalFile).split(".")[0]
-        self.udfSharedLibExt = os.path.basename(self.udfLocalFile).split(".")[1]
+        self.udfSharedLibName = os.path.splitext(os.path.basename(self.udfLocalFile))[0]
+        self.udfSharedLibExt = os.path.splitext(self.udfLocalFile)[1][1:]
 
         msg = "how many user-defined functions do you want to create "
         msg += "from the shared library? "
@@ -254,7 +254,7 @@ class UDF(object):
         for x in xrange(0, udfCount):
             while True:
                 msg = "what is the name of the UDF number %d? " % (x + 1)
-                udfName = readInput(msg)
+                udfName = readInput(msg, default=None, checkBatch=False)
 
                 if udfName:
                     self.udfs[udfName] = {}
@@ -269,8 +269,8 @@ class UDF(object):
 
             self.udfs[udfName]["input"] = []
 
-            msg = "how many input parameters takes UDF "
-            msg += "'%s'? (default: 1) " % udfName
+            msg = "how many input parameters does UDF "
+            msg += "'%s' take? (default: 1) " % udfName
 
             while True:
                 parCount = readInput(msg, default='1')
@@ -336,7 +336,7 @@ class UDF(object):
             msg += "\n[q] Quit"
 
             while True:
-                choice = readInput(msg).upper()
+                choice = readInput(msg, default=None, checkBatch=False).upper()
 
                 if choice == 'Q':
                     break
@@ -360,7 +360,7 @@ class UDF(object):
                 msg += "%d (data-type: %s)? " % (count, inp)
 
                 while True:
-                    parValue = readInput(msg)
+                    parValue = readInput(msg, default=None, checkBatch=False)
 
                     if parValue:
                         if "int" not in inp and "bool" not in inp:

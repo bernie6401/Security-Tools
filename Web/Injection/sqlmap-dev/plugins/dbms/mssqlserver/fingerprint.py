@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 """
-Copyright (c) 2006-2023 sqlmap developers (https://sqlmap.org/)
+Copyright (c) 2006-2026 sqlmap developers (https://sqlmap.org)
 See the file 'LICENSE' for copying permission
 """
 
@@ -82,17 +82,18 @@ class Fingerprint(GenericFingerprint):
         if conf.direct:
             result = True
         else:
-            result = inject.checkBooleanExpression("UNICODE(SQUARE(NULL)) IS NULL")
+            result = inject.checkBooleanExpression("IS_SRVROLEMEMBER(NULL) IS NULL")
 
         if result:
             infoMsg = "confirming %s" % DBMS.MSSQL
             logger.info(infoMsg)
 
             for version, check in (
-                ("2022", "CHARINDEX('16.0.',@@VERSION)>0"),
-                ("2019", "CHARINDEX('15.0.',@@VERSION)>0"),
                 ("Azure", "@@VERSION LIKE '%Azure%'"),
-                ("2017", "TRIM(NULL) IS NULL"),
+                ("2025", "CHARINDEX('17.0.',@@VERSION)>0"),
+                ("2022", "LEFT_SHIFT(1,1)=2"),                          # Note: same release as the blacklisted GREATEST()
+                ("2019", "CHARINDEX('15.0.',@@VERSION)>0"),
+                ("2017", "TRANSLATE('[RANDSTR]','[RANDSTR]','[RANDSTR]')='[RANDSTR]'"),     # Note: same release as the blacklisted TRIM()
                 ("2016", "ISJSON(NULL) IS NULL"),
                 ("2014", "CHARINDEX('12.0.',@@VERSION)>0"),
                 ("2012", "CONCAT(NULL,NULL)=CONCAT(NULL,NULL)"),

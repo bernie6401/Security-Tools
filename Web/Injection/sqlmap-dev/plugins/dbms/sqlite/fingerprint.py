@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 """
-Copyright (c) 2006-2023 sqlmap developers (https://sqlmap.org/)
+Copyright (c) 2006-2026 sqlmap developers (https://sqlmap.org)
 See the file 'LICENSE' for copying permission
 """
 
@@ -62,8 +62,8 @@ class Fingerprint(GenericFingerprint):
         """
         References for fingerprint:
 
-        * http://www.sqlite.org/lang_corefunc.html
-        * http://www.sqlite.org/cvstrac/wiki?p=LoadableExtensions
+        * https://www.sqlite.org/lang_corefunc.html
+        * https://www.sqlite.org/loadext.html
         """
 
         if not conf.extensiveFp and Backend.isDbmsWithin(SQLITE_ALIASES):
@@ -93,7 +93,7 @@ class Fingerprint(GenericFingerprint):
                 infoMsg = "actively fingerprinting %s" % DBMS.SQLITE
                 logger.info(infoMsg)
 
-                result = inject.checkBooleanExpression("RANDOMBLOB(-1)>0")
+                result = inject.checkBooleanExpression("RANDOMBLOB(-1) IS NOT NULL")
                 version = '3' if result else '2'
                 Backend.setVersion(version)
 
@@ -107,6 +107,13 @@ class Fingerprint(GenericFingerprint):
             logger.warning(warnMsg)
 
             return False
+
+    def checkDbmsOs(self, detailed=False):
+        if Backend.getOs():
+            infoMsg = "the back-end DBMS operating system is %s" % Backend.getOs()
+            logger.info(infoMsg)
+        else:
+            self.userChooseDbmsOs()
 
     def forceDbmsEnum(self):
         conf.db = "%s%s" % (DBMS.SQLITE, METADB_SUFFIX)

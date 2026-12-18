@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 """
-Copyright (c) 2006-2023 sqlmap developers (https://sqlmap.org/)
+Copyright (c) 2006-2026 sqlmap developers (https://sqlmap.org)
 See the file 'LICENSE' for copying permission
 """
 
@@ -39,6 +39,9 @@ try:
             return matches
 except:
     readline._readline = None
+
+_atexitRegistered = False
+_activeCompletion = None
 
 def readlineAvailable():
     """
@@ -116,7 +119,7 @@ def autoCompletion(completion=None, os=None, commands=None):
 
     if completion == AUTOCOMPLETE_TYPE.OS:
         if os == OS.WINDOWS:
-            # Reference: http://en.wikipedia.org/wiki/List_of_DOS_commands
+            # Reference: https://en.wikipedia.org/wiki/List_of_DOS_commands
             completer = CompleterNG({
                 "attrib": None, "copy": None, "del": None,
                 "dir": None, "echo": None, "fc": None,
@@ -127,7 +130,7 @@ def autoCompletion(completion=None, os=None, commands=None):
             })
 
         else:
-            # Reference: http://en.wikipedia.org/wiki/List_of_Unix_commands
+            # Reference: https://en.wikipedia.org/wiki/List_of_Unix_commands
             completer = CompleterNG({
                 "cat": None, "chmod": None, "chown": None,
                 "cp": None, "cut": None, "date": None, "df": None,
@@ -148,4 +151,13 @@ def autoCompletion(completion=None, os=None, commands=None):
         readline.parse_and_bind("tab: complete")
 
     loadHistory(completion)
-    atexit.register(saveHistory, completion)
+
+    # Note: readline keeps a single global in-memory history; loadHistory() above swaps it to the
+    # currently active shell. Registering a fresh atexit handler per call would make every shell
+    # write that one global buffer to its own path at exit, clobbering the others. Instead register
+    # a single handler that saves only the shell active at exit.
+    global _atexitRegistered, _activeCompletion
+    _activeCompletion = completion
+    if not _atexitRegistered:
+        atexit.register(lambda: saveHistory(_activeCompletion))
+        _atexitRegistered = True

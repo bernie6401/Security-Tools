@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 """
-Copyright (c) 2006-2023 sqlmap developers (https://sqlmap.org/)
+Copyright (c) 2006-2026 sqlmap developers (https://sqlmap.org)
 See the file 'LICENSE' for copying permission
 """
 
@@ -20,13 +20,13 @@ from plugins.generic.connector import Connector as GenericConnector
 
 class Connector(GenericConnector):
     """
-    Homepage: http://initd.org/psycopg/
-    User guide: http://initd.org/psycopg/docs/
-    API: http://initd.org/psycopg/docs/genindex.html
+    Homepage: https://www.psycopg.org/
+    User guide: https://www.psycopg.org/docs/
+    API: https://www.psycopg.org/docs/genindex.html
     Debian package: python-psycopg2
     License: GPL
 
-    Possible connectors: http://wiki.python.org/moin/PostgreSQL
+    Possible connectors: https://wiki.python.org/moin/PostgreSQL
     """
 
     def connect(self):

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 """
-Copyright (c) 2006-2023 sqlmap developers (https://sqlmap.org/)
+Copyright (c) 2006-2026 sqlmap developers (https://sqlmap.org)
 See the file 'LICENSE' for copying permission
 """
 
@@ -13,6 +13,7 @@ from lib.core.common import Backend
 from lib.core.common import filterPairValues
 from lib.core.common import getLimitRange
 from lib.core.common import isAdminFromPrivileges
+from lib.core.common import isDBMSVersionAtLeast
 from lib.core.common import isInferenceAvailable
 from lib.core.common import isNoneValue
 from lib.core.common import isNullValue
@@ -104,6 +105,7 @@ class Users(object):
 
         condition = (Backend.isDbms(DBMS.MSSQL) and Backend.isVersionWithin(("2005", "2008")))
         condition |= (Backend.isDbms(DBMS.MYSQL) and not kb.data.has_information_schema)
+        condition |= (Backend.isDbms(DBMS.H2) and not isDBMSVersionAtLeast("2"))
 
         if any(isTechniqueAvailable(_) for _ in (PAYLOAD.TECHNIQUE.UNION, PAYLOAD.TECHNIQUE.ERROR, PAYLOAD.TECHNIQUE.QUERY)) or conf.direct:
             if Backend.isDbms(DBMS.MYSQL) and Backend.isFork(FORK.DRIZZLE):
@@ -194,7 +196,7 @@ class Users(object):
         users = [_ for _ in users if _]
 
         if any(isTechniqueAvailable(_) for _ in (PAYLOAD.TECHNIQUE.UNION, PAYLOAD.TECHNIQUE.ERROR, PAYLOAD.TECHNIQUE.QUERY)) or conf.direct:
-            if Backend.isDbms(DBMS.MSSQL) and Backend.isVersionWithin(("2005", "2008")):
+            if Backend.isDbms(DBMS.MSSQL) and Backend.isVersionGreaterOrEqualThan("2005"):
                 query = rootQuery.inband.query2
             else:
                 query = rootQuery.inband.query
@@ -202,8 +204,8 @@ class Users(object):
             condition = rootQuery.inband.condition
 
             if conf.user:
-                query += " WHERE "
-                query += " OR ".join("%s = '%s'" % (condition, user) for user in sorted(users))
+                userCondition = " OR ".join("%s = '%s'" % (condition, user) for user in sorted(users))
+                query += " %s (%s)" % ("AND" if re.search(r"(?i)\bWHERE\b", query) else "WHERE", userCondition)
 
             if Backend.isDbms(DBMS.SYBASE):
                 getCurrentThreadData().disableStdOut = True
@@ -283,7 +285,7 @@ class Users(object):
                         infoMsg += "for user '%s'" % user
                         logger.info(infoMsg)
 
-                        if Backend.isDbms(DBMS.MSSQL) and Backend.isVersionWithin(("2005", "2008")):
+                        if Backend.isDbms(DBMS.MSSQL) and Backend.isVersionGreaterOrEqualThan("2005"):
                             query = rootQuery.blind.count2 % user
                         else:
                             query = rootQuery.blind.count % user
@@ -314,7 +316,7 @@ class Users(object):
 
                     for index in indexRange:
                         if Backend.isDbms(DBMS.MSSQL):
-                            if Backend.isVersionWithin(("2005", "2008")):
+                            if Backend.isVersionGreaterOrEqualThan("2005"):
                                 query = rootQuery.blind.query2 % (user, index, user)
                             else:
                                 query = rootQuery.blind.query % (user, index, user)
@@ -325,7 +327,7 @@ class Users(object):
                         elif Backend.getIdentifiedDbms() in (DBMS.INFORMIX, DBMS.VIRTUOSO):
                             query = rootQuery.blind.query % (user,)
 
-                        elif Backend.isDbms(DBMS.HSQLDB):
+                        elif Backend.getIdentifiedDbms() in (DBMS.HSQLDB, DBMS.FRONTBASE):
                             query = rootQuery.blind.query % (index, user)
 
                         else:
@@ -403,7 +405,7 @@ class Users(object):
         # Set containing the list of DBMS administrators
         areAdmins = set()
 
-        if not kb.data.cachedUsersPrivileges and any(isTechniqueAvailable(_) for _ in (PAYLOAD.TECHNIQUE.UNION, PAYLOAD.TECHNIQUE.ERROR, PAYLOAD.TECHNIQUE.QUERY)) or conf.direct:
+        if not kb.data.cachedUsersPrivileges and (any(isTechniqueAvailable(_) for _ in (PAYLOAD.TECHNIQUE.UNION, PAYLOAD.TECHNIQUE.ERROR, PAYLOAD.TECHNIQUE.QUERY)) or conf.direct):
             if Backend.isDbms(DBMS.MYSQL) and not kb.data.has_information_schema:
                 query = rootQuery.inband.query2
                 condition = rootQuery.inband.condition2
@@ -415,12 +417,12 @@ class Users(object):
                 condition = rootQuery.inband.condition
 
             if conf.user:
-                query += " WHERE "
-
                 if Backend.isDbms(DBMS.MYSQL) and kb.data.has_information_schema:
-                    query += " OR ".join("%s LIKE '%%%s%%'" % (condition, user) for user in sorted(users))
+                    userCondition = " OR ".join("%s LIKE '%%%s%%'" % (condition, user) for user in sorted(users))
                 else:
-                    query += " OR ".join("%s = '%s'" % (condition, user) for user in sorted(users))
+                    userCondition = " OR ".join("%s = '%s'" % (condition, user) for user in sorted(users))
+
+                query += " %s (%s)" % ("AND" if re.search(r"(?i)\bWHERE\b", query) else "WHERE", userCondition)
 
             values = inject.getValue(query, blind=False, time=False)
 
@@ -453,9 +455,16 @@ class Users(object):
                                 if int(privilege) == 1 and count in PGSQL_PRIVS:
                                     privileges.add(PGSQL_PRIVS[count])
 
+                            # In H2 INFORMATION_SCHEMA.RIGHTS stores a comma-separated
+                            # set of rights per grantee (or a granted role)
+                            elif Backend.isDbms(DBMS.H2):
+                                for right in privilege.split(','):
+                                    if right.strip():
+                                        privileges.add(right.strip())
+
                             # In MySQL >= 5.0 and Oracle we get the list
                             # of privileges as string
-                            elif Backend.isDbms(DBMS.ORACLE) or (Backend.isDbms(DBMS.MYSQL) and kb.data.has_information_schema) or Backend.getIdentifiedDbms() in (DBMS.VERTICA, DBMS.MIMERSQL, DBMS.CUBRID):
+                            elif Backend.isDbms(DBMS.ORACLE) or (Backend.isDbms(DBMS.MYSQL) and kb.data.has_information_schema) or Backend.getIdentifiedDbms() in (DBMS.VERTICA, DBMS.MIMERSQL, DBMS.CUBRID, DBMS.SNOWFLAKE, DBMS.CLICKHOUSE, DBMS.CRATEDB, DBMS.ALTIBASE, DBMS.HSQLDB, DBMS.MONETDB):
                                 privileges.add(privilege)
 
                             # In MySQL < 5.0 we get Y if the privilege is
@@ -590,9 +599,16 @@ class Users(object):
 
                             i += 1
 
+                    # In H2 INFORMATION_SCHEMA.RIGHTS stores a comma-separated
+                    # set of rights per grantee (or a granted role)
+                    elif Backend.isDbms(DBMS.H2):
+                        for right in privilege.split(','):
+                            if right.strip():
+                                privileges.add(right.strip())
+
                     # In MySQL >= 5.0 and Oracle we get the list
                     # of privileges as string
-                    elif Backend.isDbms(DBMS.ORACLE) or (Backend.isDbms(DBMS.MYSQL) and kb.data.has_information_schema) or Backend.getIdentifiedDbms() in (DBMS.VERTICA, DBMS.MIMERSQL, DBMS.CUBRID):
+                    elif Backend.isDbms(DBMS.ORACLE) or (Backend.isDbms(DBMS.MYSQL) and kb.data.has_information_schema) or Backend.getIdentifiedDbms() in (DBMS.VERTICA, DBMS.MIMERSQL, DBMS.CUBRID, DBMS.SNOWFLAKE, DBMS.CLICKHOUSE, DBMS.CRATEDB, DBMS.ALTIBASE, DBMS.HSQLDB, DBMS.MONETDB):
                         privileges.add(privilege)
 
                     # In MySQL < 5.0 we get Y if the privilege is
@@ -625,17 +641,18 @@ class Users(object):
                     elif Backend.isDbms(DBMS.DB2):
                         privs = privilege.split(',')
                         privilege = privs[0]
-                        privs = privs[1]
-                        privs = list(privs.strip())
-                        i = 1
+                        if len(privs) > 1:  # guard a comma-less privilege value (mirrors the inband path)
+                            privs = privs[1]
+                            privs = list(privs.strip())
+                            i = 1
 
-                        for priv in privs:
-                            if priv.upper() in ('Y', 'G'):
-                                for position, db2Priv in DB2_PRIVS.items():
-                                    if position == i:
-                                        privilege += ", " + db2Priv
+                            for priv in privs:
+                                if priv.upper() in ('Y', 'G'):
+                                    for position, db2Priv in DB2_PRIVS.items():
+                                        if position == i:
+                                            privilege += ", " + db2Priv
 
-                            i += 1
+                                i += 1
 
                         privileges.add(privilege)
 
@@ -646,13 +663,16 @@ class Users(object):
                         break
 
                 if privileges:
-                    kb.data.cachedUsersPrivileges[user] = list(privileges)
+                    # Note: 'user' may be a LIKE-wrapped form (e.g. '%root%') built for the MySQL
+                    # query above; key/record under the real name so the output isn't mislabelled
+                    # (and the retrievedUsers de-dup check, which compares the unwrapped name, works)
+                    kb.data.cachedUsersPrivileges[outuser] = list(privileges)
                 else:
                     warnMsg = "unable to retrieve the privileges "
                     warnMsg += "for user '%s'" % outuser
                     logger.warning(warnMsg)
 
-                retrievedUsers.add(user)
+                retrievedUsers.add(outuser)
 
         if not kb.data.cachedUsersPrivileges:
             errMsg = "unable to retrieve the privileges "
@@ -666,8 +686,143 @@ class Users(object):
         return (kb.data.cachedUsersPrivileges, areAdmins)
 
     def getRoles(self, query2=False):
-        warnMsg = "on %s the concept of roles does not " % Backend.getIdentifiedDbms()
-        warnMsg += "exist. sqlmap will enumerate privileges instead"
-        logger.warning(warnMsg)
+        rootQuery = getattr(queries[Backend.getIdentifiedDbms()], "roles", None)
 
-        return self.getPrivileges(query2)
+        # Note: e.g. SAP MaxDB and Sybase declare only an inband query (with an empty <blind/>)
+        if not all(_ in getattr(rootQuery, part, ()) for part, _ in (("inband", "query"), ("blind", "query"), ("blind", "count"))):
+            warnMsg = "enumeration of roles is not supported on %s; " % Backend.getIdentifiedDbms()
+            warnMsg += "sqlmap will enumerate privileges instead"
+            logger.warning(warnMsg)
+
+            return self.getPrivileges(query2)
+
+        query2 = query2 and "query2" in rootQuery.inband
+        infoMsg = "fetching database users roles"
+
+        if conf.user == CURRENT_USER:
+            infoMsg += " for current user"
+            conf.user = self.getCurrentUser()
+
+        logger.info(infoMsg)
+
+        # Set containing the list of DBMS administrators
+        areAdmins = set()
+
+        if any(isTechniqueAvailable(_) for _ in (PAYLOAD.TECHNIQUE.UNION, PAYLOAD.TECHNIQUE.ERROR, PAYLOAD.TECHNIQUE.QUERY)) or conf.direct:
+            if query2:
+                query = rootQuery.inband.query2
+                condition = rootQuery.inband.condition2
+            else:
+                query = rootQuery.inband.query
+                condition = rootQuery.inband.condition
+
+            if conf.user:
+                users = conf.user.split(',')
+                query += " %s (%s)" % ("AND" if re.search(r"(?i)\bWHERE\b", query) else "WHERE", " OR ".join("%s = '%s'" % (condition, user) for user in sorted(users)))
+
+            values = inject.getValue(query, blind=False, time=False)
+
+            if not values and not query2 and "query2" in rootQuery.inband:
+                infoMsg = "trying with alternative roles query"
+                logger.info(infoMsg)
+
+                return self.getRoles(query2=True)
+
+            if not isNoneValue(values):
+                for value in values:
+                    user = None
+                    roles = set()
+
+                    for count in xrange(0, len(value or [])):
+                        # The first column is always the username
+                        if count == 0:
+                            user = value[count]
+
+                        # The other columns are the roles
+                        elif value[count] is not None:
+                            roles.add(value[count])
+
+                    if user is None:
+                        continue
+
+                    if user in kb.data.cachedUsersRoles:
+                        kb.data.cachedUsersRoles[user] = list(roles.union(kb.data.cachedUsersRoles[user]))
+                    else:
+                        kb.data.cachedUsersRoles[user] = list(roles)
+
+        if not kb.data.cachedUsersRoles and isInferenceAvailable() and not conf.direct:
+            if conf.user:
+                users = conf.user.split(',')
+            else:
+                if not len(kb.data.cachedUsers):
+                    users = self.getUsers()
+                else:
+                    users = kb.data.cachedUsers
+
+            retrievedUsers = set()
+
+            for user in users:
+                if user in retrievedUsers:
+                    continue
+
+                infoMsg = "fetching number of roles "
+                infoMsg += "for user '%s'" % user
+                logger.info(infoMsg)
+
+                if query2:
+                    query = rootQuery.blind.count2 % user
+                else:
+                    query = rootQuery.blind.count % user
+                count = inject.getValue(query, union=False, error=False, expected=EXPECTED.INT, charsetType=CHARSET_TYPE.DIGITS)
+
+                if not isNumPosStrValue(count):
+                    if count != 0 and not query2 and "query2" in rootQuery.blind:
+                        infoMsg = "trying with alternative roles query"
+                        logger.info(infoMsg)
+
+                        return self.getRoles(query2=True)
+
+                    warnMsg = "unable to retrieve the number of "
+                    warnMsg += "roles for user '%s'" % user
+                    logger.warning(warnMsg)
+                    continue
+
+                infoMsg = "fetching roles for user '%s'" % user
+                logger.info(infoMsg)
+
+                roles = set()
+
+                indexRange = getLimitRange(count, plusOne=Backend.getIdentifiedDbms() in PLUS_ONE_DBMSES)
+
+                for index in indexRange:
+                    query = rootQuery.blind.query2 if query2 else rootQuery.blind.query
+
+                    if Backend.isDbms(DBMS.FIREBIRD):
+                        query = query % (index, user)
+                    else:
+                        query = query % (user, index)
+
+                    role = unArrayizeValue(inject.getValue(query, union=False, error=False))
+
+                    if role is not None:
+                        roles.add(role)
+
+                if roles:
+                    kb.data.cachedUsersRoles[user] = list(roles)
+                else:
+                    warnMsg = "unable to retrieve the roles "
+                    warnMsg += "for user '%s'" % user
+                    logger.warning(warnMsg)
+
+                retrievedUsers.add(user)
+
+        if not kb.data.cachedUsersRoles:
+            errMsg = "unable to retrieve the roles "
+            errMsg += "for the database users"
+            raise SqlmapNoneDataException(errMsg)
+
+        for user, privileges in kb.data.cachedUsersRoles.items():
+            if isAdminFromPrivileges(privileges):
+                areAdmins.add(user)
+
+        return kb.data.cachedUsersRoles, areAdmins

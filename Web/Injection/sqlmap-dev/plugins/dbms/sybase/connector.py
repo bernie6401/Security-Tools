@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 """
-Copyright (c) 2006-2023 sqlmap developers (https://sqlmap.org/)
+Copyright (c) 2006-2026 sqlmap developers (https://sqlmap.org)
 See the file 'LICENSE' for copying permission
 """
 
@@ -22,16 +22,16 @@ from plugins.generic.connector import Connector as GenericConnector
 
 class Connector(GenericConnector):
     """
-    Homepage: http://pymssql.sourceforge.net/
-    User guide: http://pymssql.sourceforge.net/examples_pymssql.php
-    API: http://pymssql.sourceforge.net/ref_pymssql.php
+    Homepage: https://pymssql.sourceforge.net/
+    User guide: https://pymssql.sourceforge.net/examples_pymssql.php
+    API: https://pymssql.sourceforge.net/ref_pymssql.php
     Debian package: python-pymssql
     License: LGPL
 
-    Possible connectors: http://wiki.python.org/moin/SQL%20Server
+    Possible connectors: https://wiki.python.org/moin/SQL%20Server
 
     Important note: pymssql library on your system MUST be version 1.0.2
-    to work, get it from http://sourceforge.net/projects/pymssql/files/pymssql/1.0.2/
+    to work, get it from https://sourceforge.net/projects/pymssql/files/pymssql/1.0.2/
     """
 
     def connect(self):
@@ -54,11 +54,20 @@ class Connector(GenericConnector):
             logger.log(logging.WARN if conf.dbmsHandler else logging.DEBUG, "(remote) '%s'" % getSafeExString(ex).replace("\n", " "))
             return None
 
-    def execute(self, query):
+    def execute(self, query, commit=True):
         retVal = False
 
         try:
             self.cursor.execute(getText(query))
+            # Commit non-SELECT (DML/DDL) here: direct() routes those to execute() alone, so without this a
+            # '--sql-query'/'--sql-shell' write was silently rolled back on connection close. select() passes
+            # commit=False and commits only AFTER fetchall(), because on pymssql commit() discards the open
+            # result cursor (which otherwise emptied every SELECT result).
+            if commit:
+                try:
+                    self.connector.commit()
+                except pymssql.OperationalError:
+                    pass
             retVal = True
         except (pymssql.OperationalError, pymssql.ProgrammingError) as ex:
             logger.log(logging.WARN if conf.dbmsHandler else logging.DEBUG, "(remote) '%s'" % getSafeExString(ex).replace("\n", " "))
@@ -70,7 +79,7 @@ class Connector(GenericConnector):
     def select(self, query):
         retVal = None
 
-        if self.execute(query):
+        if self.execute(query, commit=False):
             retVal = self.fetchall()
 
             try:

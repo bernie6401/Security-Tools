@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 """
-Copyright (c) 2006-2023 sqlmap developers (https://sqlmap.org/)
+Copyright (c) 2006-2026 sqlmap developers (https://sqlmap.org)
 See the file 'LICENSE' for copying permission
 """
 
@@ -22,13 +22,13 @@ from plugins.generic.connector import Connector as GenericConnector
 
 class Connector(GenericConnector):
     """
-    Homepage: http://pysqlite.googlecode.com/ and http://packages.ubuntu.com/quantal/python-sqlite
-    User guide: http://docs.python.org/release/2.5/lib/module-sqlite3.html
-    API: http://docs.python.org/library/sqlite3.html
+    Homepage: https://github.com/ghaering/pysqlite and https://web.archive.org/web/20130705090352/http://packages.ubuntu.com/quantal/python-sqlite
+    User guide: https://docs.python.org/release/2.5/lib/module-sqlite3.html
+    API: https://docs.python.org/library/sqlite3.html
     Debian package: python-sqlite (SQLite 2), python-pysqlite3 (SQLite 3)
     License: MIT
 
-    Possible connectors: http://wiki.python.org/moin/SQLite
+    Possible connectors: https://wiki.python.org/moin/SQLite
     """
 
     def __init__(self):

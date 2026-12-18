@@ -1,23 +1,17 @@
 #!/usr/bin/env python
 
 """
-Copyright (c) 2006-2023 sqlmap developers (https://sqlmap.org/)
+Copyright (c) 2006-2026 sqlmap developers (https://sqlmap.org)
 See the file 'LICENSE' for copying permission
 """
 
+from lib.core.common import isDBMSVersionAtLeast
 from lib.core.data import logger
 from plugins.generic.enumeration import Enumeration as GenericEnumeration
 
 class Enumeration(GenericEnumeration):
-    def getBanner(self):
-        warnMsg = "on Presto it is not possible to get the banner"
-        logger.warning(warnMsg)
-
-        return None
-
-    def getCurrentDb(self):
-        warnMsg = "on Presto it is not possible to get name of the current database (schema)"
-        logger.warning(warnMsg)
+    # NOTE: getBanner()/getCurrentDb() are intentionally NOT overridden - modern Presto/Trino expose
+    # version() and current_schema (wired in queries.xml), so the generic implementations work.
 
     def isDba(self, user=None):
         warnMsg = "on Presto it is not possible to test if current user is DBA"
@@ -52,7 +46,10 @@ class Enumeration(GenericEnumeration):
         logger.warning(warnMsg)
 
     def getStatements(self):
-        warnMsg = "on Presto it is not possible to enumerate the SQL statements"
-        logger.warning(warnMsg)
+        if isDBMSVersionAtLeast("0.178") is False:
+            warnMsg = "on Presto < 0.178 it is not possible to enumerate the SQL statements"
+            logger.warning(warnMsg)
 
-        return []
+            return []
+
+        return GenericEnumeration.getStatements(self)
